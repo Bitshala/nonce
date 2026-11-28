@@ -134,6 +134,7 @@ const InfoHint = ({ title }: { title: string }) => (
     title={title}
     arrow
     placement="top"
+    enterTouchDelay={0}
     slotProps={{
       tooltip: {
         sx: {
@@ -151,15 +152,19 @@ const InfoHint = ({ title }: { title: string }) => (
     }}
   >
     <Box
-      component="span"
+      component="button"
+      type="button"
       aria-label={title}
       sx={{
         display: 'inline-flex',
         alignItems: 'center',
+        p: 0,
+        border: 0,
+        bgcolor: 'transparent',
         color: '#52525b',
         cursor: 'help',
         transition: 'color 120ms ease',
-        '&:hover': { color: '#a1a1aa' },
+        '&:hover, &:focus-visible': { color: '#a1a1aa', outline: 'none' },
       }}
     >
       <Info size={13} />
@@ -861,7 +866,7 @@ const FellowshipOverviewAdmin = () => {
         {
           label: 'Rejected',
           count: overview.funnel.rejected,
-          color: '#52525b',
+          color: '#71717a',
         },
       ]
     : [];
@@ -911,6 +916,7 @@ const FellowshipOverviewAdmin = () => {
       {isError && (
         <Alert
           severity="error"
+          sx={{ maxWidth: 1320 }}
           action={
             <Button
               color="inherit"
@@ -1297,11 +1303,6 @@ const FellowshipOverviewAdmin = () => {
                       total={overview.funnel.submitted}
                       rows={[
                         {
-                          label: 'Submitted',
-                          count: overview.funnel.submitted,
-                          color: '#a1a1aa',
-                        },
-                        {
                           label: 'In review',
                           count: overview.funnel.inReview,
                           color: '#fbbf24',
@@ -1319,7 +1320,7 @@ const FellowshipOverviewAdmin = () => {
                         {
                           label: 'Rejected',
                           count: overview.funnel.rejected,
-                          color: '#f87171',
+                          color: '#71717a',
                         },
                       ]}
                     />
@@ -1373,7 +1374,10 @@ const FellowshipOverviewAdmin = () => {
                       {overview.fellowships.total}
                     </Typography>
                     <Typography sx={{ color: '#71717a', fontSize: '0.78rem' }}>
-                      fellowships across all tracks
+                      {overview.fellowships.total === 1
+                        ? 'fellowship'
+                        : 'fellowships'}{' '}
+                      across all tracks
                     </Typography>
                   </Box>
 
