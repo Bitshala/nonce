@@ -142,28 +142,54 @@ const CountList = ({
 };
 
 const FellowshipOverviewAdmin = () => {
-  const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
-    queryKey: ['fellowship-overview'],
-    queryFn: async () => {
-      const [fellowships, applications, reports] = await Promise.all([
-        fellowshipService.fetchAllFellowships({}),
-        fellowshipService.fetchAllApplications({}),
-        fellowshipService.fetchAllReports({}),
-      ]);
-      return { fellowships, applications, reports };
-    },
+  // Keyed under the same list prefixes that fellowshipHooks mutations
+  // invalidate, so approving a report, reviewing an application, or updating a
+  // fellowship refreshes the overview instead of waiting out staleTime.
+  const fellowshipsQuery = useQuery({
+    queryKey: ['fellowships', 'list', 'all'],
+    queryFn: () => fellowshipService.fetchAllFellowships({}),
   });
+  const applicationsQuery = useQuery({
+    queryKey: ['fellowship-applications', 'list', 'all'],
+    queryFn: () => fellowshipService.fetchAllApplications({}),
+  });
+  const reportsQuery = useQuery({
+    queryKey: ['fellowship-reports', 'list', 'all'],
+    queryFn: () => fellowshipService.fetchAllReports({}),
+  });
+
+  const isError =
+    fellowshipsQuery.isError ||
+    applicationsQuery.isError ||
+    reportsQuery.isError;
+  const isLoading =
+    !isError &&
+    (fellowshipsQuery.isLoading ||
+      applicationsQuery.isLoading ||
+      reportsQuery.isLoading);
+  const error =
+    fellowshipsQuery.error ?? applicationsQuery.error ?? reportsQuery.error;
+  const isFetching =
+    fellowshipsQuery.isFetching ||
+    applicationsQuery.isFetching ||
+    reportsQuery.isFetching;
+
+  const refetch = () => {
+    if (fellowshipsQuery.isError) void fellowshipsQuery.refetch();
+    if (applicationsQuery.isError) void applicationsQuery.refetch();
+    if (reportsQuery.isError) void reportsQuery.refetch();
+  };
 
   const overview = useMemo(
     () =>
-      data
+      fellowshipsQuery.data && applicationsQuery.data && reportsQuery.data
         ? buildFellowshipOverview(
-            data.fellowships,
-            data.applications,
-            data.reports
+            fellowshipsQuery.data,
+            applicationsQuery.data,
+            reportsQuery.data
           )
         : null,
-    [data]
+    [fellowshipsQuery.data, applicationsQuery.data, reportsQuery.data]
   );
 
   return (
