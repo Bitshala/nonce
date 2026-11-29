@@ -127,11 +127,14 @@ function footerParagraphs(
     );
 }
 
-/** Footer row content for the rich-text layout. */
+/**
+ * Footer row content for the rich-text layout. The links take the footer's
+ * own grey rather than the accent, so they read as fine print.
+ */
 export function layoutFooterHtml(postalAddress: string | null): string {
     return footerParagraphs(
         postalAddress,
-        'color:#f9b233; text-decoration:underline;',
+        'color:#b3b3b3; text-decoration:underline;',
         'color:#8a8a8a;',
     );
 }
