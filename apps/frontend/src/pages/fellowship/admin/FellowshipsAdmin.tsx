@@ -897,7 +897,8 @@ const FellowshipRow = ({
             href={discordProfileUrl(fellowship.discordUserId)}
             target="_blank"
             rel="noopener noreferrer"
-            title="Open Discord profile"
+            // The column truncates long names; the tooltip shows the whole one.
+            title={`@${fellowship.discordUsername} — open Discord profile`}
             // The row opens the fellowship; the link must not.
             onClick={(e) => e.stopPropagation()}
             sx={{
@@ -914,7 +915,7 @@ const FellowshipRow = ({
               '&:hover': { color: 'primary.light', textDecoration: 'underline' },
             }}
           >
-            @{fellowship.discordUserName}
+            @{fellowship.discordUsername}
           </Typography>
         </Box>
       </Stack>

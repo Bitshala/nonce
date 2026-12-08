@@ -45,7 +45,7 @@ export class FellowshipResponseDto {
     // So admins can find the fellow on Discord: the name to search for, and the
     // id the profile link (discord.com/users/<id>) needs.
     discordUserId!: string;
-    discordUserName!: string;
+    discordUsername!: string;
     applicationId!: string;
     // The linked application's proposal title. Many fellowships have no
     // onboarding projectName, so clients fall back to this for display.
@@ -87,7 +87,7 @@ export class FellowshipResponseDto {
         this.userName = obj.userName;
         this.userEmail = obj.userEmail;
         this.discordUserId = obj.discordUserId;
-        this.discordUserName = obj.discordUserName;
+        this.discordUsername = obj.discordUsername;
         this.applicationId = obj.applicationId;
         this.proposalTitle = obj.proposalTitle;
         this.createdAt = obj.createdAt;
@@ -133,7 +133,7 @@ export class FellowshipResponseDto {
             userName: fellowship.user.displayName,
             userEmail: fellowship.user.email,
             discordUserId: fellowship.user.discordUserId,
-            discordUserName: fellowship.user.discordUserName,
+            discordUsername: fellowship.user.discordUserName,
             applicationId: application.id,
             proposalTitle: application.title,
             createdAt: fellowship.createdAt.toISOString(),

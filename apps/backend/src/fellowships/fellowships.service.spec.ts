@@ -666,6 +666,8 @@ describe('FellowshipResponseDto.fromEntity — proposalTitle', () => {
                 displayName: 'Alice',
                 email: 'alice@example.com',
                 location: 'Remote',
+                discordUserId: '100000000000000001',
+                discordUserName: 'alice_discord',
             },
             application: { id: 'app-1', title, projectName },
         }) as unknown as Fellowship;
@@ -693,5 +695,15 @@ describe('FellowshipResponseDto.fromEntity — proposalTitle', () => {
         );
 
         expect(dto.proposalTitle).toBeNull();
+    });
+
+    // The admin list shows the Discord username and links the profile by id.
+    it("exposes the fellow's Discord id and username", () => {
+        const dto = FellowshipResponseDto.fromEntity(
+            buildFellowship(null, null),
+        );
+
+        expect(dto.discordUserId).toBe('100000000000000001');
+        expect(dto.discordUsername).toBe('alice_discord');
     });
 });
