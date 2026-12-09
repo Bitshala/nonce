@@ -129,16 +129,9 @@ const AVATAR_TINTS = [
 ];
 const tintFor = (seed: string) => AVATAR_TINTS[hash(seed) % AVATAR_TINTS.length];
 
-const handleFor = (f: GetFellowshipResponseDto): string | null => {
-  const gh = f.githubProfile;
-  if (gh) {
-    const m = gh.match(/github\.com\/([^/\s]+)/i);
-    if (m) return `@${m[1]}`;
-    if (gh.startsWith('@')) return gh;
-  }
-  if (f.userEmail) return `@${f.userEmail.split('@')[0]}`;
-  return null;
-};
+// Discord has no link that opens a DM by user id; the profile page is the
+// closest, and its Message button opens the DM. Nothing is sent.
+const discordProfileUrl = (discordUserId: string) => `https://discord.com/users/${discordUserId}`;
 
 // Mirrors the backend, which still decides: an ACTIVE fellowship whose end
 // date hasn't passed can have it changed.
@@ -895,26 +888,35 @@ const FellowshipRow = ({
           >
             {fellowship.userName ?? '—'}
           </Typography>
-          {/* Truncates like the name. Inline-block rather than block keeps the
-              row height it had as an inline span. */}
-          {handleFor(fellowship) && (
-            <Typography
-              variant="caption"
-              sx={{
-                display: 'inline-block',
-                maxWidth: '100%',
-                verticalAlign: 'bottom',
-                color: 'text.secondary',
-                fontFamily: fontFamilyMono,
-                fontSize: '0.7rem',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {handleFor(fellowship)}
-            </Typography>
-          )}
+          {/* The Discord username, not the GitHub handle: admins reach fellows
+              on Discord and need the name they go by there. Truncates like the
+              name; inline-block keeps the row height it had as an inline span. */}
+          <Typography
+            component="a"
+            variant="caption"
+            href={discordProfileUrl(fellowship.discordUserId)}
+            target="_blank"
+            rel="noopener noreferrer"
+            // The column truncates long names; the tooltip shows the whole one.
+            title={`@${fellowship.discordUsername} — open Discord profile`}
+            // The row opens the fellowship; the link must not.
+            onClick={(e) => e.stopPropagation()}
+            sx={{
+              display: 'inline-block',
+              maxWidth: '100%',
+              verticalAlign: 'bottom',
+              color: 'text.secondary',
+              fontFamily: fontFamilyMono,
+              fontSize: '0.7rem',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+              textDecoration: 'none',
+              '&:hover': { color: 'primary.light', textDecoration: 'underline' },
+            }}
+          >
+            @{fellowship.discordUsername}
+          </Typography>
         </Box>
       </Stack>
 

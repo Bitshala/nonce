@@ -287,6 +287,8 @@ export interface GetFellowshipResponseDto extends FellowshipOnboardingDto {
   userId: string;
   userName: string | null;
   userEmail: string | null;
+  discordUserId: string;
+  discordUsername: string;
   // The application this fellowship was created from — links back to the proposal.
   applicationId: string;
   // That proposal's title — the display fallback when projectName is empty.
