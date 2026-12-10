@@ -14,6 +14,7 @@
     "build:shared": "npm run build -w @nonce/shared",
     "dev:backend": "npm run start:dev -w @nonce/backend",
     "dev:frontend": "npm run dev -w @nonce/frontend",
+    "dev:web": "npm run dev -w @nonce/web",
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run build:shared && npm run typecheck --workspaces --if-present",
     "test": "npm run test -w @nonce/backend",

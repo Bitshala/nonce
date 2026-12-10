@@ -17,7 +17,11 @@
       }
     },
     {
-      "files": ["apps/frontend/**/*.{ts,tsx,js,jsx}", "packages/shared/**/*.ts"],
+      "files": [
+        "apps/frontend/**/*.{ts,tsx,js,jsx}",
+        "apps/web/**/*.{ts,tsx,js,jsx}",
+        "packages/shared/**/*.ts"
+      ],
       "options": {
         "tabWidth": 2,
         "trailingComma": "es5",
