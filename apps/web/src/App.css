@@ -8,7 +8,7 @@
   margin-top: 1.5rem;
 }
 
-button {
+.app button {
   padding: 0.6rem 1.2rem;
   font-size: 1rem;
   border: 1px solid #d1d5db;
@@ -17,6 +17,6 @@ button {
   cursor: pointer;
 }
 
-button:hover {
+.app button:hover {
   background-color: #f3f4f6;
 }

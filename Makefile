@@ -11,15 +11,15 @@ export DB_POSTGRES_PASSWORD ?= password
 export DB_POSTGRES_DATABASE_NAME ?= bitshala
 
 .PHONY: help install setup config up up-fg wait-db down destroy \
-        migrate clear-tasks snapshot restore dev dev-backend dev-frontend \
+        migrate clear-tasks snapshot restore dev dev-backend dev-frontend dev-web \
         test test-watch typecheck lint build format
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
 	  | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-13s\033[0m %s\n",$$1,$$2}'
 
-install: ## Install npm dependencies
-	npm install
+install: ## Install npm dependencies (skips Cypress binary; use cy:install for web tests)
+	CYPRESS_INSTALL_BINARY=0 npm install
 
 setup: install ## Install deps and build @nonce/shared (required before typecheck/build)
 	npm run build:shared
@@ -63,6 +63,9 @@ dev-backend: clear-tasks ## up + migrate + clear UNPROCESSED tasks, then run Nes
 
 dev-frontend: ## Run the Vite dev server
 	npm run dev:frontend
+
+dev-web: ## Run the @nonce/web Vite dev server
+	npm run dev:web
 
 dev: clear-tasks ## up + migrate + clear tasks, then run backend (NestJS) + frontend (Vite) together
 	npx concurrently -k -n backend,frontend -c blue,magenta "npm run dev:backend" "npm run dev:frontend"

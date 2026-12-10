@@ -23,6 +23,7 @@
     "format:check:backend": "prettier --check \"apps/backend/src/**/*.ts\"",
     "format:check:shared": "prettier --check \"packages/shared/src/**/*.ts\"",
     "format:check:frontend": "prettier --check \"apps/frontend/**/*.{ts,tsx}\"",
+    "format:check:web": "npm run format:check -w @nonce/web",
     "migration:generate": "npm run migration:generate -w @nonce/backend",
     "migration:run": "npm run migration:run -w @nonce/backend",
     "migration:revert": "npm run migration:revert -w @nonce/backend",

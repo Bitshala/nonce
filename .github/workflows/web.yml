@@ -1,0 +1,117 @@
+name: Web
+
+# Mirrors frontend.yml: the `changes` job decides which per-concern jobs run,
+# and the `web` roll-up job at the bottom always reports a status so it can be
+# required without wedging unrelated PRs.
+on:
+  push:
+    branches: ['main']
+  pull_request:
+    branches: ['main']
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    outputs:
+      relevant: ${{ steps.filter.outputs.relevant }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            relevant:
+              - 'apps/web/**'
+              - 'packages/shared/**'
+              - 'package.json'
+              - 'package-lock.json'
+              - '.prettierrc'
+              - '.github/actions/setup/**'
+              - '.github/workflows/web.yml'
+
+  typecheck:
+    name: typecheck
+    needs: changes
+    if: ${{ needs.changes.outputs.relevant == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Typecheck
+        run: npm run typecheck -w @nonce/web
+
+  lint:
+    name: lint
+    needs: changes
+    if: ${{ needs.changes.outputs.relevant == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: ESLint
+        run: npm run lint -w @nonce/web
+      - name: Prettier
+        run: npm run format:check:web
+
+  build:
+    name: build
+    needs: changes
+    if: ${{ needs.changes.outputs.relevant == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Vite build
+        run: npm run build -w @nonce/web
+
+  cypress:
+    name: cypress
+    needs: changes
+    if: ${{ needs.changes.outputs.relevant == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Cache Cypress binary
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/Cypress
+          key: cypress-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Cypress binary
+        run: npm run cy:install -w @nonce/web
+      - name: Cypress component tests
+        run: npm run cy:run:component -w @nonce/web
+      - name: Cypress E2E tests
+        run: |
+          npm run dev -w @nonce/web >/tmp/web-vite.log 2>&1 &
+          VITE_PID=$!
+          trap 'kill "$VITE_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:5174 >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+          npm run cy:run -w @nonce/web
+
+  web:
+    name: web
+    needs: [changes, typecheck, lint, build, cypress]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if any web check failed
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          echo "::error::A required web check failed or was cancelled: ${{ join(needs.*.result, ', ') }}"
+          exit 1
+      - name: Report
+        run: |
+          echo "web checks OK (results: ${{ join(needs.*.result, ', ') }})"

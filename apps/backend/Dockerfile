@@ -21,9 +21,11 @@ COPY package.json package-lock.json ./
 COPY packages/shared/package.json packages/shared/
 COPY apps/backend/package.json apps/backend/
 
-# Plain `npm ci` also installs the frontend's dependencies, which this image
+# Plain `npm ci` also installs frontend and web dependencies, which this image
 # doesn't need. `npm ci -w @nonce/backend --include-workspace-root` prunes that
 # but is inconsistent across npm versions; revisit only if build time hurts.
+# Skip Cypress's ~560 MB binary download (it cannot run on Alpine/musl anyway).
+ENV CYPRESS_INSTALL_BINARY=0
 RUN npm ci
 
 COPY packages/shared packages/shared
