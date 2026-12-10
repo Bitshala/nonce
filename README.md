@@ -27,8 +27,8 @@ to see its full history.
 ## Setup
 
 ```shell
-npm install
-npm run build:shared     # <- required before anything typechecks; see below
+CYPRESS_INSTALL_BINARY=0 npm install   # or `make setup`; skips the Cypress binary
+npm run build:shared                   # <- required before anything typechecks; see below
 ```
 
 Copy `apps/backend/config/dev.config.example.yaml` to
