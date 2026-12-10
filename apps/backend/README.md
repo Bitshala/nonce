@@ -14,7 +14,7 @@ This is a NestJS-based backend application for the Bitshala platform.
 
 ### Install dependencies:
 ```shell
-npm install
+CYPRESS_INSTALL_BINARY=0 npm install
 ```
 
 ### Configuration

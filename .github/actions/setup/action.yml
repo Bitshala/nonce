@@ -18,6 +18,10 @@ runs:
 
     - name: Install dependencies
       shell: bash
+      env:
+        # Skip downloading the ~560 MB Cypress binary on every job; only the
+        # web Cypress job runs `npm run cy:install -w @nonce/web`.
+        CYPRESS_INSTALL_BINARY: '0'
       run: npm ci
 
     - name: Build @nonce/shared

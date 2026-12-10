@@ -6,6 +6,7 @@ wire contract they share.
 ```
 apps/backend      NestJS + TypeORM + Postgres  (@nonce/backend)
 apps/frontend     Vite + React 19              (@nonce/frontend)
+apps/web          Vite + React 19 + Cypress starter template (@nonce/web)
 packages/shared   enums, scoring constants, cohort names, DTO interfaces  (@nonce/shared)
 ```
 
@@ -26,8 +27,8 @@ to see its full history.
 ## Setup
 
 ```shell
-npm install
-npm run build:shared     # <- required before anything typechecks; see below
+CYPRESS_INSTALL_BINARY=0 npm install   # or `make setup`; skips the Cypress binary
+npm run build:shared                   # <- required before anything typechecks; see below
 ```
 
 Copy `apps/backend/config/dev.config.example.yaml` to
@@ -40,7 +41,8 @@ holds real credentials — never commit it.
 docker compose up -d       # Postgres, Redis, Mailcrab
 npm run migration:run
 npm run dev:backend        # NestJS, watch mode
-npm run dev:frontend       # Vite dev server
+npm run dev:frontend       # Vite dev server (:5173)
+npm run dev:web            # @nonce/web Vite dev server (:5174)
 ```
 
 ## Make targets
@@ -51,7 +53,8 @@ everything. The common ones:
 ```shell
 make setup          # npm install + build @nonce/shared
 make dev-backend    # docker up -> migrate -> clear due UNPROCESSED tasks -> NestJS watch
-make dev-frontend   # Vite dev server
+make dev-frontend   # Vite dev server (:5173)
+make dev-web        # @nonce/web Vite dev server (:5174)
 make up / make down # start / stop the Docker stack
 make destroy        # stop the stack AND wipe the DB volume (clean slate)
 make migrate        # apply pending migrations
